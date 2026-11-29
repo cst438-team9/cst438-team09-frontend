@@ -86,9 +86,6 @@ const AssignmentsView = () => {
   return (
     <div>
       <Messages response={message} />
-
-      <p>Manage assignments and grades.</p>
-
       <h2>{courseId}-{secId} Assignments</h2>
       <table>
         <thead>
