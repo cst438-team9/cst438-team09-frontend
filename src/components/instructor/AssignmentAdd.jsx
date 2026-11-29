@@ -18,6 +18,11 @@ const AssignmentAdd = ({ onClose, secNo }) => {
     dialogRef.current.showModal();
   };
 
+  const onChange = (event) => {
+        setAssignment({ ...assignment, [event.target.name]: event.target.value });
+    };
+
+
   const saveAssignment = async (event) => {
     event.preventDefault();
     setMessage('');
@@ -31,7 +36,8 @@ const AssignmentAdd = ({ onClose, secNo }) => {
         body: JSON.stringify(assignment),
       });
       if (response.ok) {
-        dialogRef.current.close();
+        const data = await response.json();
+        setMessage(`Assignment added. id = ${data.id}`);
         onClose();
       } else {
         setMessage(await response.json());
@@ -47,12 +53,10 @@ const AssignmentAdd = ({ onClose, secNo }) => {
       <dialog ref={dialogRef} >
         <h2>Add Assignment</h2>
         <Messages response={message} />
-        <form onSubmit={saveAssignment}>
-          <input type="text" name="title" placeholder="Assignment Title" value={assignment.title} onChange={(e) => setAssignment({ ...assignment, title: e.target.value })} required />
-          <input type="date" name="dueDate" value={assignment.dueDate} onChange={(e) => setAssignment({ ...assignment, dueDate: e.target.value })} required />
-          <button type="button" onClick={() => dialogRef.current.close()}>Close</button>
-          <button type="submit">Save</button>
-        </form>
+        <input id="assignmentTitle" type="text" name="title" placeholder="Assignment Title" value={assignment.title} onChange={onChange} required />
+        <input id="assignmentDate" type="date" name="dueDate" value={assignment.dueDate} onChange={onChange} required />
+        <button id="closeButton" type="button" onClick={() => dialogRef.current.close()}>Close</button>
+        <button id="saveButton" type="submit" onClick={saveAssignment}>Save</button>
       </dialog>
     </>
   )

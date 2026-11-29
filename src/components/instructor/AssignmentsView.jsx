@@ -88,13 +88,15 @@ const AssignmentsView = () => {
       <Messages response={message} />
       <h2>{courseId}-{secId} Assignments</h2>
       <table>
-        <thead>
-          <tr>
-            {headers.map((header, index) => (
+        {assignments.length > 0 && (
+          <thead>
+            <tr>
+              {headers.map((header, index) => (
               <th key={index}>{header}</th>
-            ))}
-          </tr>
-        </thead>
+              ))}
+            </tr>
+          </thead>
+        )}
 
         <tbody>
           {assignments.map((assignment) => (
