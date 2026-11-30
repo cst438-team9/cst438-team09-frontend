@@ -96,7 +96,7 @@ const AssignmentsView = () => {
               ))}
             </tr>
           </thead>
-        )}
+          )}
 
         <tbody>
           {assignments.map((assignment) => (
