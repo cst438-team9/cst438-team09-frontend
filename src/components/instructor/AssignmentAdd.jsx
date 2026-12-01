@@ -60,7 +60,7 @@ const AssignmentAdd = ({ onClose, secNo }) => {
         <input id="assignmentTitle" type="text" name="title" placeholder="Assignment Title" value={assignment.title} onChange={onChange}/>
         <input id="assignmentDate" type="date" name="dueDate" value={assignment.dueDate} onChange={onChange}/>
         <button id="closeButton" type="button" onClick={() => dialogRef.current.close()}>Close</button>
-        <button id="saveButton" type="submit" onClick={saveAssignment}>Save</button>
+        <button id="saveButton" type="button" onClick={saveAssignment}>Save</button>
       </dialog>
     </>
   )

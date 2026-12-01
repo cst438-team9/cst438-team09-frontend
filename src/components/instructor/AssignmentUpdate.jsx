@@ -23,7 +23,7 @@ const AssignmentUpdate = ({ editAssignment, onClose }) => {
         setAssignment({ ...assignment, [event.target.name]: event.target.value });
     };
 
-  const saveAssignment = async (event) => {
+  const saveAssignment = async () => {
     if (!assignment.title.trim() || !assignment.dueDate) {
       setMessage('Title and due date are required.');
       return;
@@ -62,7 +62,7 @@ const AssignmentUpdate = ({ editAssignment, onClose }) => {
         <input id="assignmentTitle" type="text" name="title" value={assignment.title ?? ''} onChange={onChange}/>
         <input id="assignmentDate" type="date" name="dueDate" value={assignment.dueDate ?? ''} onChange={onChange}/>
         <button id="closeButton" type="button" onClick={() => dialogRef.current.close()}>Close</button>
-        <button id="saveButton" type="submit" onClick={saveAssignment}>Save</button>
+        <button id="saveButton" type="button" onClick={saveAssignment}>Save</button>
       </dialog>
     </>
   )
