@@ -39,10 +39,52 @@ const ScheduleView = () => {
         setMessage(body);
       }
     } catch (err) {
-      setMessage(err);
+      setMessage(err.message);
     }
   }
 
+  // Drop the selected enrollment.
+  const dropCourse = async (enrollmentId) => {
+    try {
+      const response = await fetch(
+          `${REGISTRAR_URL}/enrollments/${enrollmentId}`,
+          {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': sessionStorage.getItem('jwt'),
+            },
+          }
+      );
+
+      if (response.ok) {
+        await fetchEnrollments(term.year, term.semester);
+        setMessage('Course dropped successfully.');
+      } else {
+        const body = await response.json();
+        setMessage(body);
+      }
+    } catch (err) {
+      setMessage(err.message);
+    }
+  }
+
+  // Confirm before dropping the course.
+  const confirmDrop = (enrollment) => {
+    confirmAlert({
+      title: 'Confirm to Delete',
+      message: `Do you really want to drop ${enrollment.courseId}?`,
+      buttons: [
+        {
+          label: 'Yes',
+          onClick: () => dropCourse(enrollment.enrollmentId)
+        },
+        {
+          label: 'No'
+        }
+      ]
+    });
+  }
 
   const headings = ["enrollmentId", "secNo", "courseId", "secId", "building", "room", "times", ""];
 
@@ -50,15 +92,36 @@ const ScheduleView = () => {
     <div>
       <Messages response={message} />
       <SelectTerm buttonText="Get Schedule" onClick={prefetchEnrollments} />
-      <p>To be implemented.  Display a table with the sections the student is enrolled in for the given term.
-        For each section, display the columns as given in headings.
-        For each table row, a Drop button will allow the student to drop the section.
-        Confirm that the user wants to drop before doing the REST delete request.
-      </p>
+      <table>
+        <thead>
+        <tr>
+          {headings.map((heading, index) => (
+              <th key={index}>{heading}</th>
+          ))}
+        </tr>
+        </thead>
 
+        <tbody>
+        {enrollments.map(enrollment => (
+            <tr key={enrollment.enrollmentId}>
+              <td>{enrollment.enrollmentId}</td>
+              <td>{enrollment.sectionNo}</td>
+              <td>{enrollment.courseId}</td>
+              <td>{enrollment.sectionId}</td>
+              <td>{enrollment.building}</td>
+              <td>{enrollment.room}</td>
+              <td>{enrollment.times}</td>
+              <td>
+                <button onClick={() => confirmDrop(enrollment)}>
+                  Drop
+                </button>
+              </td>
+            </tr>
+        ))}
+        </tbody>
+      </table>
     </div>
   );
-
 }
 
 export default ScheduleView;
