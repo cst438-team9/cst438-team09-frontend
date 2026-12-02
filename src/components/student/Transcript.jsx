@@ -68,7 +68,7 @@ const Transcript = () => {
           ))}
         </tbody>
         ) : (
-        <p>No courses found.</p>
+        <p>No transcripts found.</p>
         )}
       </table>
     </>
