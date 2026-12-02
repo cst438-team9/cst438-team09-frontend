@@ -19,6 +19,7 @@ const AssignmentsView = () => {
 
 
   const fetchAssignments = async () => {
+    setMessage('');
 
     try {
       const response = await fetch(`${GRADEBOOK_URL}/sections/${secNo}/assignments`,
@@ -44,7 +45,38 @@ const AssignmentsView = () => {
 
   useEffect(() => {
     fetchAssignments()
-  }, []);
+  }, [secNo]);
+
+  const deleteAssignment = (assignment) => {
+    confirmAlert({
+      title: 'Delete Assignment',
+      message: `Are you sure you want to delete ${assignment.title}?`,
+      buttons: [
+        {
+          label: 'Yes',
+          onClick: async () => {
+            setMessage('');
+            try {
+              const response = await fetch(`${GRADEBOOK_URL}/assignments/${assignment.id}`, {
+                method: 'DELETE',
+                headers: {
+                  'Authorization': sessionStorage.getItem('jwt'),
+                },
+              });
+              if (response.ok) {
+                fetchAssignments();
+              } else {
+                setMessage(await response.json());
+              }
+            } catch (err) {
+              setMessage(err);
+            }
+          },
+        },
+        { label: 'No', onClick: () => {} },
+      ],
+    });
+  };
 
 
 
@@ -54,12 +86,31 @@ const AssignmentsView = () => {
   return (
     <div>
       <Messages response={message} />
+      <h2>{courseId}-{secId} Assignments</h2>
+      <table>
+        {assignments.length > 0 && (
+          <thead>
+            <tr>
+              {headers.map((header, index) => (
+              <th key={index}>{header}</th>
+              ))}
+            </tr>
+          </thead>
+          )}
 
-      <p>To be implemented. Display a table. Column headings are as givin in headers.
-        For each row, show the id, title, due date of the assignment
-        along with buttons to edit and delete the assignment </p>
-
-
+        <tbody>
+          {assignments.map((assignment) => (
+            <tr key={assignment.id}>
+              <td>{assignment.id}</td>
+              <td>{assignment.title}</td>
+              <td>{assignment.dueDate}</td>
+              <td><AssignmentGrade assignment={assignment}/></td>
+              <td><AssignmentUpdate editAssignment={assignment} onClose={fetchAssignments}/></td>
+              <td><button onClick={() => deleteAssignment(assignment)}>Delete</button></td>
+            </tr>
+         ))}
+        </tbody>
+      </table>
 
       <AssignmentAdd secNo={secNo} onClose={fetchAssignments} />
     </div>

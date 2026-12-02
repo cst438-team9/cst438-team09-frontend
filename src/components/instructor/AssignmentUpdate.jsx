@@ -16,7 +16,38 @@ const AssignmentUpdate = ({ editAssignment, onClose }) => {
     setMessage('');
     setAssignment(editAssignment);
     // to be implemented.  invoke showModal() method on the dialog element.
-    // dialogRef.current.showModal();
+    dialogRef.current.showModal();
+  };
+
+  const onChange = (event) => {
+        setAssignment({ ...assignment, [event.target.name]: event.target.value });
+    };
+
+  const saveAssignment = async () => {
+    if (!assignment.title.trim() || !assignment.dueDate) {
+      setMessage('Title and due date are required.');
+      return;
+    }
+
+    setMessage('');
+    try {
+      const response = await fetch(`${GRADEBOOK_URL}/assignments`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': sessionStorage.getItem('jwt'),
+        },
+        body: JSON.stringify(assignment),
+      });
+      if (response.ok) {
+        dialogRef.current.close();
+        onClose();
+      } else {
+        setMessage(await response.json());
+      }
+    } catch (err) {
+      setMessage(err);
+    }
   };
 
 
@@ -25,10 +56,13 @@ const AssignmentUpdate = ({ editAssignment, onClose }) => {
     <>
       <button onClick={editOpen}>Edit</button>
       <dialog ref={dialogRef} >
-        <p>To be implemented.  Show the id, title and due date of the assignemnt.
-          Allow user to edit the title and due date.
-          Buttons for Close and Save.
-        </p>
+        <h2>Edit Assignment</h2>
+        <Messages response={message} />
+        <p id="assignmentID">Id = {assignment.id}</p>
+        <input id="assignmentTitle" type="text" name="title" value={assignment.title ?? ''} onChange={onChange}/>
+        <input id="assignmentDate" type="date" name="dueDate" value={assignment.dueDate ?? ''} onChange={onChange}/>
+        <button id="closeButton" type="button" onClick={() => dialogRef.current.close()}>Close</button>
+        <button id="saveButton" type="button" onClick={saveAssignment}>Save</button>
       </dialog>
     </>
   )
