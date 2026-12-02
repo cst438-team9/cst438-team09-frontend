@@ -37,7 +37,7 @@ const AssignmentGrade = ({ assignment }) => {
         setMessage(data);
       }
     } catch (err) {
-      setMessage(err);
+      setMessage(err.message);
     }
   }
 
@@ -66,7 +66,7 @@ const AssignmentGrade = ({ assignment }) => {
         setMessage(await response.json());
       }
     } catch (err) {
-      setMessage(err);
+      setMessage(err.message);
     }
   };
 

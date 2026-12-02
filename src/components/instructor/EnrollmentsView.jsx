@@ -33,7 +33,7 @@ const EnrollmentsView = () => {
           setMessage(body);
         }
       } catch (err) {
-        setMessage(err);
+        setMessage(err.message);
       }
     };
     fetchEnrollments();
@@ -64,11 +64,12 @@ const EnrollmentsView = () => {
         setMessage(await response.json());
       }
     } catch (err) {
-      setMessage(err);
+      setMessage(err.message);
     }
   };
 
   const headers = ['enrollment id', 'student id', 'name', 'email', 'grade'];
+  const finalGrades = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F'];
 
   return (
     <>
@@ -89,10 +90,15 @@ const EnrollmentsView = () => {
                 <td>{enrollment.name}</td>
                 <td>{enrollment.email}</td>
                 <td>
-                  <input type="text" maxLength="5"
+                  <select
                     aria-label={`final grade for ${enrollment.name}`}
                     value={enrollment.grade ?? ''}
-                    onChange={(event) => gradeChange(event, enrollment.enrollmentId)} />
+                    onChange={(event) => gradeChange(event, enrollment.enrollmentId)}>
+                    <option value="">Not graded</option>
+                    {finalGrades.map((grade) => (
+                      <option key={grade} value={grade}>{grade}</option>
+                    ))}
+                  </select>
                 </td>
               </tr>
             ))}
