@@ -43,8 +43,8 @@ const Transcript = () => {
     <>
       <h3>Transcript</h3>
       <Messages response={message} />
+      {courses.length > 0 ? ( 
       <table>
-      
         <thead>
           <tr>
             {headers.map((header, index) => (
@@ -52,8 +52,6 @@ const Transcript = () => {
             ))}
           </tr>
         </thead>
-      
-      {courses.length > 0 ? (  
         <tbody>
           {courses.map((course, index) => (
             <tr key={index}>
@@ -67,10 +65,10 @@ const Transcript = () => {
             </tr>
           ))}
         </tbody>
-        ) : (
+      </table>
+      ) : (
         <p>No completed courses found.</p>
         )}
-      </table>
     </>
   );
 }
