@@ -13,8 +13,7 @@ const AssignmentGrade = ({ assignment }) => {
     setMessage('');
     setGrades([]);
     fetchGrades(assignment.id);
-    // to be implemented.  invoke showModal() method on the dialog element.
-    // dialogRef.current.showModal();
+    dialogRef.current.showModal();
   };
 
   const editClose = () => {
@@ -42,7 +41,34 @@ const AssignmentGrade = ({ assignment }) => {
     }
   }
 
+  const gradeChange = (event, gradeId) => {
+    const score = event.target.value;
+    setGrades(grades.map((grade) => grade.gradeId === gradeId
+      ? { ...grade, score: score === '' ? null : Number(score) }
+      : grade));
+  };
 
+  const saveGrades = async (event) => {
+    event.preventDefault();
+    setMessage('');
+    try {
+      const response = await fetch(`${GRADEBOOK_URL}/grades`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': sessionStorage.getItem('jwt'),
+        },
+        body: JSON.stringify(grades),
+      });
+      if (response.ok) {
+        setMessage('grades saved');
+      } else {
+        setMessage(await response.json());
+      }
+    } catch (err) {
+      setMessage(err);
+    }
+  };
 
   const headers = ['gradeId', 'student name', 'student email', 'score'];
 
@@ -50,11 +76,34 @@ const AssignmentGrade = ({ assignment }) => {
     <>
       <button id="gradeButton" onClick={editOpen}>Grade</button>
       <dialog ref={dialogRef}>
-        <p>To be implemented.  Display table with columns headings as given in headers.
-          For each student, display and allow the user to edit the student's score.
-          Buttons for Close and Save.
-        </p>
-
+        <h3>{assignment.title} Grades</h3>
+        <Messages response={message} />
+        <form onSubmit={saveGrades}>
+          <table>
+            <thead>
+              <tr>
+                {headers.map((header) => (<th key={header}>{header}</th>))}
+              </tr>
+            </thead>
+            <tbody>
+              {grades.map((grade) => (
+                <tr key={grade.gradeId}>
+                  <td>{grade.gradeId}</td>
+                  <td>{grade.studentName}</td>
+                  <td>{grade.studentEmail}</td>
+                  <td>
+                    <input type="number" min="0" max="100" step="1"
+                      aria-label={`score for ${grade.studentName}`}
+                      value={grade.score ?? ''}
+                      onChange={(event) => gradeChange(event, grade.gradeId)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <button type="button" onClick={editClose}>Close</button>
+          <button type="submit" disabled={grades.length === 0}>Save</button>
+        </form>
       </dialog>
     </>
   );
