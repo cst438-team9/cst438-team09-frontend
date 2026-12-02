@@ -9,6 +9,7 @@ const Transcript = () => {
   const [courses, setCourses] = useState([]);
 
   const fetchData = async () => {
+    setMessage('');
     try {
       const response = await fetch(`${REGISTRAR_URL}/transcripts`,
         {
@@ -41,10 +42,35 @@ const Transcript = () => {
   return (
     <>
       <h3>Transcript</h3>
-      <p>To be implemented.  Display a table showing the course a student has taken.
-        The table columns are given in headers.
-      </p>
-
+      <Messages response={message} />
+      <table>
+      
+        <thead>
+          <tr>
+            {headers.map((header, index) => (
+              <th key={index}>{header}</th>
+            ))}
+          </tr>
+        </thead>
+      
+      {courses.length > 0 ? (  
+        <tbody>
+          {courses.map((course, index) => (
+            <tr key={index}>
+              <td>{course.year}</td>
+              <td>{course.semester}</td>
+              <td>{course.courseId}</td>
+              <td>{course.sectionId}</td>
+              <td>{course.title}</td>
+              <td>{course.credits}</td>
+              <td>{course.grade}</td>
+            </tr>
+          ))}
+        </tbody>
+        ) : (
+        <p>No completed courses found.</p>
+        )}
+      </table>
     </>
   );
 }
