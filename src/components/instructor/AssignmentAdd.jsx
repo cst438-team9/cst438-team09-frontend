@@ -24,6 +24,11 @@ const AssignmentAdd = ({ onClose, secNo }) => {
 
 
   const saveAssignment = async () => {
+    if (!assignment.title.trim() || !assignment.dueDate) {
+      setMessage('Title and due date are required.');
+      return;
+    }
+
     setMessage('');
     try {
       const response = await fetch(`${GRADEBOOK_URL}/assignments`, {
@@ -52,8 +57,8 @@ const AssignmentAdd = ({ onClose, secNo }) => {
       <dialog ref={dialogRef} >
         <h2>Add Assignment</h2>
         <Messages response={message} />
-        <input id="assignmentTitle" type="text" name="title" placeholder="Assignment Title" value={assignment.title} onChange={onChange} required />
-        <input id="assignmentDate" type="date" name="dueDate" value={assignment.dueDate} onChange={onChange} required />
+        <input id="assignmentTitle" type="text" name="title" placeholder="Assignment Title" value={assignment.title} onChange={onChange}/>
+        <input id="assignmentDate" type="date" name="dueDate" value={assignment.dueDate} onChange={onChange}/>
         <button id="closeButton" type="button" onClick={() => dialogRef.current.close()}>Close</button>
         <button id="saveButton" type="button" onClick={saveAssignment}>Save</button>
       </dialog>
