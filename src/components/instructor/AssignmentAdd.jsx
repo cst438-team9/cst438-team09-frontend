@@ -23,8 +23,7 @@ const AssignmentAdd = ({ onClose, secNo }) => {
     };
 
 
-  const saveAssignment = async (event) => {
-    event.preventDefault();
+  const saveAssignment = async () => {
     setMessage('');
     try {
       const response = await fetch(`${GRADEBOOK_URL}/assignments`, {
@@ -56,7 +55,7 @@ const AssignmentAdd = ({ onClose, secNo }) => {
         <input id="assignmentTitle" type="text" name="title" placeholder="Assignment Title" value={assignment.title} onChange={onChange} required />
         <input id="assignmentDate" type="date" name="dueDate" value={assignment.dueDate} onChange={onChange} required />
         <button id="closeButton" type="button" onClick={() => dialogRef.current.close()}>Close</button>
-        <button id="saveButton" type="submit" onClick={saveAssignment}>Save</button>
+        <button id="saveButton" type="button" onClick={saveAssignment}>Save</button>
       </dialog>
     </>
   )
