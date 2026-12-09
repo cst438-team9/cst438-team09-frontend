@@ -30,16 +30,20 @@ const ScheduleView = () => {
         }
       );
 
+
       if (response.ok) {
         const data = await response.json();
         setEnrollments(data);
         setMessage('');
+        return true;
       } else {
         const body = await response.json();
         setMessage(body);
+        return false;
       }
     } catch (err) {
       setMessage(err.message);
+      return false;
     }
   }
 
@@ -58,8 +62,11 @@ const ScheduleView = () => {
       );
 
       if (response.ok) {
-        await fetchEnrollments(term.year, term.semester);
-        setMessage('Course dropped successfully.');
+        const refreshed = await fetchEnrollments(term.year, term.semester);
+
+        if (refreshed) {
+          setMessage('Course dropped successfully.');
+        }
       } else {
         const body = await response.json();
         setMessage(body);
