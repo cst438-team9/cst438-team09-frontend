@@ -21,17 +21,22 @@ const CourseEnroll = () => {
           }
       );
 
+
       if (response.ok) {
         const data = await response.json();
         setSections(data);
         setMessage('');
+        return true;
       } else {
         const body = await response.json();
         setMessage(body);
+        return false;
       }
     } catch (err) {
       setMessage(err.message);
+      return false;
     }
+
   }
 
   useEffect(() => {
@@ -53,8 +58,11 @@ const CourseEnroll = () => {
       );
 
       if (response.ok) {
-        await fetchSections();
-        setMessage('Course added successfully.');
+        const refreshed = await fetchSections();
+
+        if (refreshed) {
+          setMessage('Course added successfully.');
+        }
       } else {
         const body = await response.json();
         setMessage(body);
